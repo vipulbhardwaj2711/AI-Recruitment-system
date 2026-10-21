@@ -1,4 +1,5 @@
 import os
+from types import SimpleNamespace
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
@@ -23,11 +24,19 @@ load_dotenv(ENV_FILE)
 
 
 # ==========================================================
+# APPLICATION SETTINGS
+# ==========================================================
+
+settings = SimpleNamespace(
+    GROQ_API_KEY=os.getenv("GROQ_API_KEY")
+)
+
+
+# ==========================================================
 # DATABASE CONFIGURATION
 # ==========================================================
 
 DATABASE_URL = os.getenv("DATABASE_URL")
-
 
 if not DATABASE_URL:
     raise RuntimeError(
@@ -74,3 +83,4 @@ def get_db():
         yield db
     finally:
         db.close()
+
