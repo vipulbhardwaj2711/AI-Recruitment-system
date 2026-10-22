@@ -5,3 +5,7 @@ __pycache__/
 .DS_Store
 node_modules/
 dist/
+
+# Candidate resumes (personal data, never commit)
+backend/uploads/*
+!backend/uploads/.gitkeep
