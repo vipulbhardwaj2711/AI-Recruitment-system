@@ -6,6 +6,7 @@ import bcrypt
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.database import Base, SessionLocal, engine
@@ -172,13 +173,28 @@ def root():
 # CANDIDATE REGISTER
 # ==========================================================
 
+class CandidateRegisterRequest(BaseModel):
+    name: str
+    email: str
+    phone: str
+    password: str
+
+
+class CandidateLoginRequest(BaseModel):
+    email: str
+    password: str
+
+
 @app.post("/auth/register")
 def candidate_register(
-    name: str,
-    email: str,
-    phone: str,
-    password: str,
+    payload: CandidateRegisterRequest,
 ):
+    # Credentials are read from the JSON body, never from the URL,
+    # so they do not end up in server access logs.
+    name = payload.name
+    email = payload.email
+    phone = payload.phone
+    password = payload.password
 
     db: Session = get_db()
 
@@ -336,9 +352,10 @@ def candidate_register(
 
 @app.post("/auth/login")
 def candidate_login(
-    email: str,
-    password: str,
+    payload: CandidateLoginRequest,
 ):
+    email = payload.email
+    password = payload.password
 
     db: Session = get_db()
 

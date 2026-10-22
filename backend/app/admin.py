@@ -79,12 +79,21 @@ def get_current_admin(
 # ADMIN LOGIN
 # =========================================================
 
+class AdminLoginRequest(BaseModel):
+    email: str
+    password: str
+
+
 @router.post("/login")
 def admin_login(
-    email: str,
-    password: str,
+    payload: AdminLoginRequest,
     db: Session = Depends(get_db),
 ):
+    # Credentials come from the JSON body, not the URL, so they are
+    # not written to access logs or browser history.
+    email = payload.email.strip().lower()
+    password = payload.password
+
     admin = (
         db.query(Admin)
         .filter(Admin.email == email)
