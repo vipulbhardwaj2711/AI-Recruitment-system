@@ -383,7 +383,7 @@ def candidate_register(
 
         raise HTTPException(
             status_code=500,
-            detail=str(error)
+            detail="Internal server error. Please try again."
         )
 
     finally:
@@ -498,7 +498,7 @@ def candidate_login(
 
         raise HTTPException(
             status_code=500,
-            detail=str(error)
+            detail="Internal server error. Please try again."
         )
 
     finally:
@@ -552,7 +552,7 @@ def positions():
 
         raise HTTPException(
             status_code=500,
-            detail=str(error)
+            detail="Internal server error. Please try again."
         )
 
     finally:
@@ -630,7 +630,7 @@ def get_job(
 
         raise HTTPException(
             status_code=500,
-            detail=str(error)
+            detail="Internal server error. Please try again."
         )
 
     finally:
@@ -1243,7 +1243,7 @@ def analyze_uploaded_resume(
 
         raise HTTPException(
             status_code=500,
-            detail=str(error)
+            detail="Internal server error. Please try again."
         )
 
     finally:
@@ -1264,15 +1264,6 @@ def submit_interview(
 
     try:
 
-        print(
-            "\n========== INTERVIEW SUBMIT =========="
-        )
-
-        print(
-            "RECEIVED DATA:",
-            data
-        )
-
         application_id = data.get(
             "application_id"
         )
@@ -1281,18 +1272,11 @@ def submit_interview(
             "answers"
         )
 
+        # Candidate answers are personal data, so only counts are logged.
         print(
-            "APPLICATION ID:",
-            application_id
-        )
-
-        print(
-            "ANSWERS:",
-            answers
-        )
-
-        print(
-            "ANSWERS COUNT:",
+            "INTERVIEW SUBMIT:",
+            "application_id =", application_id,
+            "answers =",
             len(answers)
             if isinstance(
                 answers,
@@ -1933,7 +1917,7 @@ def submit_interview(
 
         raise HTTPException(
             status_code=500,
-            detail=str(error)
+            detail="Internal server error. Please try again."
         )
 
     finally:

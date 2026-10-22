@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 
-const BACKEND_URL = "https://ai-recruitment-backend-nv6b.onrender.com";
+// Set VITE_API_URL in .env.production (e.g. "/api" behind nginx).
+// Falls back to the local backend during development.
+const BACKEND_URL = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
 
 function App() {
   const [positions, setPositions] = useState([]);

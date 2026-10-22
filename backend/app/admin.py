@@ -313,7 +313,6 @@ def get_candidates(
                 "resume": {
                     "id": resume.id,
                     "original_filename": resume.original_filename,
-                    "file_path": resume.file_path,
                     "uploaded_at": resume.uploaded_at,
                 },
 
@@ -518,7 +517,6 @@ def get_candidate_details(
         "resume": {
             "id": resume.id,
             "original_filename": resume.original_filename,
-            "file_path": resume.file_path,
             "uploaded_at": resume.uploaded_at,
         },
 
