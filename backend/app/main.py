@@ -1,4 +1,7 @@
+import hashlib
+import hmac
 import json
+import os
 import secrets
 from pathlib import Path
 
@@ -57,6 +60,48 @@ app = FastAPI(
 # ==========================================================
 
 candidate_sessions = {}
+
+
+# ==========================================================
+# APPLICATION TOKENS
+# ==========================================================
+# /resume/analyze returns a token that is tied to the application id.
+# /interview/submit requires it, so nobody can submit or overwrite
+# answers for another candidate just by guessing application ids.
+#
+# Set APP_SECRET in the .env file so tokens stay valid across restarts.
+# If it is missing, a random secret is used until the process restarts.
+
+_app_secret_value = os.getenv("APP_SECRET")
+
+if not _app_secret_value:
+    print(
+        "WARNING: APP_SECRET is not set. Application tokens "
+        "will be invalidated whenever the server restarts."
+    )
+    _app_secret_value = secrets.token_hex(32)
+
+APP_SECRET = _app_secret_value.encode("utf-8")
+
+
+def make_application_token(application_id) -> str:
+    message = f"application:{application_id}".encode("utf-8")
+
+    return hmac.new(
+        APP_SECRET,
+        message,
+        hashlib.sha256
+    ).hexdigest()
+
+
+def verify_application_token(application_id, token) -> bool:
+    if not isinstance(token, str) or not token:
+        return False
+
+    return hmac.compare_digest(
+        make_application_token(application_id),
+        token
+    )
 
 
 # ==========================================================
@@ -1162,6 +1207,9 @@ def analyze_uploaded_resume(
             "application_id":
                 resume.id,
 
+            "application_token":
+                make_application_token(resume.id),
+
             "filename":
                 file.filename,
 
@@ -1259,6 +1307,18 @@ def submit_interview(
                 status_code=400,
                 detail=(
                     "application_id is required."
+                )
+            )
+
+        if not verify_application_token(
+            application_id,
+            data.get("application_token")
+        ):
+
+            raise HTTPException(
+                status_code=403,
+                detail=(
+                    "Invalid or missing application token."
                 )
             )
 

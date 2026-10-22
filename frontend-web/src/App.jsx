@@ -17,6 +17,7 @@ function App() {
   });
 
   const [applicationId, setApplicationId] = useState(null);
+  const [applicationToken, setApplicationToken] = useState("");
   const [questions, setQuestions] = useState([]);
   const [answers, setAnswers] = useState({});
   const [step, setStep] = useState(1);
@@ -213,6 +214,7 @@ function App() {
       }
 
       setApplicationId(result.application_id);
+      setApplicationToken(result.application_token || "");
 
       if (result.resume_score !== undefined) {
         setResumeScore(result.resume_score);
@@ -314,6 +316,7 @@ function App() {
 
     const payload = {
       application_id: applicationId,
+      application_token: applicationToken,
       answers: answerPayload,
     };
 
