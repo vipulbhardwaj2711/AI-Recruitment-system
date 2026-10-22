@@ -581,7 +581,7 @@ def get_job(
 # ==========================================================
 
 @app.post("/resume/analyze")
-async def analyze_uploaded_resume(
+def analyze_uploaded_resume(
 
     name: str = Form(...),
 
@@ -665,7 +665,7 @@ async def analyze_uploaded_resume(
                 )
             )
 
-        file_bytes = await file.read()
+        file_bytes = file.file.read()
 
         if not file_bytes:
 
@@ -1191,7 +1191,7 @@ async def analyze_uploaded_resume(
 # ==========================================================
 
 @app.post("/interview/submit")
-async def submit_interview(
+def submit_interview(
     data: dict
 ):
 
