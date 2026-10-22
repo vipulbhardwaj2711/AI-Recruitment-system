@@ -8,7 +8,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
-from app.database import SessionLocal
+from app.database import Base, SessionLocal, engine
 from app.models import (
     InterviewAnswer,
     InterviewQuestion,
@@ -31,6 +31,15 @@ from app.analyzer import (
 # ==========================================================
 
 from app.admin import router as admin_router
+
+
+# ==========================================================
+# DATABASE TABLES
+# ==========================================================
+# Creates any missing tables (safe on an existing database).
+# Needed on a fresh PostgreSQL server where no tables exist yet.
+
+Base.metadata.create_all(bind=engine)
 
 
 # ==========================================================
