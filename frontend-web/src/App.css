@@ -62,6 +62,22 @@ button {
   line-height: 1;
 }
 
+/* CopyHart image logo */
+.navbar .logo {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.navbar-logo {
+  display: block;
+  width: 240px;
+  height: auto;
+  max-height: 85px;
+  object-fit: contain;
+}
+
 .logo-copy {
   font-size: 27px;
   font-weight: 800;
@@ -349,7 +365,7 @@ button {
 }
 
 .select-wrapper::after {
-  content: "⌄";
+  content: "âŒ„";
   position: absolute;
   right: 16px;
   top: 50%;
@@ -878,6 +894,11 @@ footer > p {
 }
 
 @media (max-width: 700px) {
+  .navbar-logo {
+    width: 180px;
+    max-height: 65px;
+  }
+
   .navbar {
     height: 72px;
     padding: 0 5%;
@@ -1024,4 +1045,3 @@ footer > p {
     border-width: 6px;
   }
 }
-

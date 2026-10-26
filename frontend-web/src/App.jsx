@@ -599,15 +599,25 @@ function App() {
 
       {/* NAVBAR */}
       <header className="navbar">
-        <div className="logo">
-          <span className="logo-copy">
-            COPYHART
-          </span>
-
-          <small>
-            Services Private Limited
-          </small>
-        </div>
+        <a
+          href="#home"
+          className="logo"
+          aria-label="CopyHart Home"
+          style={{ display: "flex", alignItems: "center", textDecoration: "none" }}
+        >
+          <img
+            src="/copyhart-logo.png"
+            alt="CopyHart Services Private Limited"
+            className="navbar-logo"
+            style={{
+              display: "block",
+              width: "165px",
+              height: "auto",
+              maxHeight: "65px",
+              objectFit: "contain",
+            }}
+          />
+        </a>
 
         <button
           type="button"
@@ -615,9 +625,7 @@ function App() {
           onClick={() => {
             document
               .getElementById("application")
-              ?.scrollIntoView({
-                behavior: "smooth",
-              });
+              ?.scrollIntoView({ behavior: "smooth" });
           }}
         >
           Get Started

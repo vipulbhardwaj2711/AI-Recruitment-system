@@ -8,7 +8,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
-from app.database import SessionLocal
+from app.database import Base, SessionLocal, engine
 from app.models import (
     InterviewAnswer,
     InterviewQuestion,
@@ -40,7 +40,9 @@ from app.admin import router as admin_router
 app = FastAPI(
     title="AI Recruitment System"
 )
-
+@app.on_event("startup")
+def create_database_tables():
+    Base.metadata.create_all(bind=engine)
 
 # ==========================================================
 # CANDIDATE SESSIONS
