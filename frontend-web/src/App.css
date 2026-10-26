@@ -365,13 +365,15 @@ button {
 }
 
 .select-wrapper::after {
-  content: "âŒ„";
+  content: "";
   position: absolute;
   right: 16px;
   top: 50%;
-  transform: translateY(-55%);
-  color: #708096;
-  font-size: 18px;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid #708096;
+  border-bottom: 2px solid #708096;
+  transform: translateY(-70%) rotate(45deg);
   pointer-events: none;
 }
 
