@@ -606,7 +606,7 @@ function App() {
           style={{ display: "flex", alignItems: "center", textDecoration: "none" }}
         >
           <img
-            src="/copyhart-logo.png"
+            src="/copyhart-logo.svg"
             alt="CopyHart Services Private Limited"
             className="navbar-logo"
             style={{
@@ -689,7 +689,7 @@ function App() {
               <div className="hero-side">
                 <div className="hero-image-wrapper">
                   <img
-                    src="/career-hero.jpeg"
+                    src="/career-hero.png"
                     alt="Build Your Career at CopyHart"
                     className="hero-career-image"
                   />

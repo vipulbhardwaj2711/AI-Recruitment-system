@@ -211,17 +211,20 @@ button {
    ========================================================= */
 
 .hero-side {
-  width: 390px;
+  width: 610px;
+  max-width: 48%;
   flex-shrink: 0;
 }
 
 .hero-image-wrapper {
   width: 100%;
-  height: 315px;
-  border-radius: 12px;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  box-sizing: border-box;
+  border-radius: 18px;
   overflow: hidden;
-  background: #e8eef3;
-  border: 10px solid rgba(119, 157, 197, 0.65);
+  background: #0b2033;
+  border: 10px solid rgba(119, 157, 197, 0.75);
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
 }
 
@@ -229,8 +232,21 @@ button {
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
+}
+
+/* Responsive sizing */
+@media (max-width: 900px) {
+  .hero-side {
+    width: 100%;
+    max-width: 610px;
+  }
+
+  .hero-image-wrapper {
+    border-width: 7px;
+    border-radius: 14px;
+  }
 }
 
 /* =========================================================
