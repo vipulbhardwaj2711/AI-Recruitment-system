@@ -218,6 +218,17 @@ function getResumeFilename(candidate) {
   );
 }
 
+// The detail endpoint is GET /admin/candidates/{resumeId}, so the id used
+// to open a candidate is the resume id. Mirror the table's id logic.
+function getResumeId(candidate) {
+  return (
+    candidate?.resume_id ||
+    candidate?.resume?.id ||
+    candidate?.id ||
+    null
+  );
+}
+
 function getQuestions(candidate) {
   if (Array.isArray(candidate?.interview?.questions)) {
     return candidate.interview.questions;
@@ -454,6 +465,14 @@ function App() {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Used by the Dashboard "View" button: switch to the Candidates page first,
+  // clear any previously selected candidate (so the loader shows), then fetch.
+  const openCandidateDetails = async (resumeId) => {
+    setActivePage("candidates");
+    setSelectedCandidate(null);
+    await loadCandidateDetails(resumeId);
   };
 
   const openAddPosition = () => {
@@ -747,7 +766,7 @@ function App() {
           <Dashboard
             candidates={candidates}
             positions={positions}
-            onCandidateClick={loadCandidateDetails}
+            onCandidateClick={openCandidateDetails}
             onGoCandidates={() => {
               setActivePage("candidates");
               setSelectedCandidate(null);
@@ -1221,6 +1240,170 @@ function CandidateTable({
   );
 }
 
+/*
+  ResumeViewer
+  ------------
+  An <iframe> cannot send the Authorization header, so the file is fetched
+  with fetch() + Bearer token, turned into a blob URL and shown in the iframe.
+
+  NOTE: RESUME_FILE_URL below is a PROPOSED endpoint. It does not exist in the
+  backend yet. Until it is added, the viewer shows a graceful
+  "Resume preview is not available" message and nothing else breaks.
+*/
+const RESUME_FILE_URL = (resumeId) =>
+  `${API_URL}/admin/resumes/${resumeId}/file`;
+
+function ResumeViewer({ resumeId, filename }) {
+  const [blobUrl, setBlobUrl] = useState("");
+  const [isPdf, setIsPdf] = useState(false);
+  const [viewerLoading, setViewerLoading] = useState(false);
+  const [viewerError, setViewerError] = useState("");
+
+  useEffect(() => {
+    if (!resumeId) {
+      setBlobUrl("");
+      setViewerError("Resume ID is missing.");
+      return undefined;
+    }
+
+    let cancelled = false;
+    let createdUrl = "";
+
+    const loadResume = async () => {
+      try {
+        setViewerLoading(true);
+        setViewerError("");
+        setBlobUrl("");
+        setIsPdf(false);
+
+        const response = await fetch(RESUME_FILE_URL(resumeId), {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("admin_token")}`,
+          },
+        });
+
+        if (!response.ok) {
+          if (response.status === 404 || response.status === 405) {
+            throw new Error(
+              "Resume file is not available for this candidate."
+            );
+          }
+
+          if (response.status === 401) {
+            throw new Error("Session expired. Please log in again.");
+          }
+
+          throw new Error(
+            `Unable to load resume file (${response.status}).`
+          );
+        }
+
+        const blob = await response.blob();
+        const type = (blob.type || "").toLowerCase();
+        const looksLikePdf =
+          type.includes("pdf") ||
+          String(filename || "").toLowerCase().endsWith(".pdf");
+
+        createdUrl = URL.createObjectURL(blob);
+
+        if (cancelled) {
+          URL.revokeObjectURL(createdUrl);
+          return;
+        }
+
+        setIsPdf(looksLikePdf);
+        setBlobUrl(createdUrl);
+      } catch (err) {
+        if (!cancelled) {
+          setViewerError(err.message || "Unable to load resume file.");
+        }
+      } finally {
+        if (!cancelled) {
+          setViewerLoading(false);
+        }
+      }
+    };
+
+    loadResume();
+
+    return () => {
+      cancelled = true;
+
+      if (createdUrl) {
+        URL.revokeObjectURL(createdUrl);
+      }
+    };
+  }, [resumeId, filename]);
+
+  const downloadName =
+    filename && filename !== "-" ? filename : "resume";
+
+  return (
+    <section className="content-card">
+
+      <div className="card-header">
+
+        <div>
+          <h2>Candidate Resume</h2>
+          <p>
+            {filename && filename !== "-"
+              ? filename
+              : "Original uploaded resume."}
+          </p>
+        </div>
+
+        {blobUrl && (
+          <div className="position-actions">
+
+            <a
+              className="primary-btn"
+              href={blobUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ textDecoration: "none" }}
+            >
+              Open
+            </a>
+
+            <a
+              className="primary-btn"
+              href={blobUrl}
+              download={downloadName}
+              style={{ textDecoration: "none" }}
+            >
+              Download
+            </a>
+
+          </div>
+        )}
+
+      </div>
+
+      {viewerLoading ? (
+        <Loading />
+      ) : viewerError ? (
+        <EmptyState message={viewerError} />
+      ) : blobUrl && isPdf ? (
+        <iframe
+          title="Candidate Resume"
+          src={blobUrl}
+          style={{
+            width: "100%",
+            height: "720px",
+            border: "1px solid #e5e7eb",
+            borderRadius: "8px",
+          }}
+        />
+      ) : blobUrl ? (
+        <EmptyState message="Preview is only available for PDF files. Use Open or Download to view this resume." />
+      ) : (
+        <EmptyState message="Resume file is not available." />
+      )}
+
+    </section>
+  );
+}
+
 function CandidateDetails({
   candidate,
   onBack,
@@ -1396,6 +1579,11 @@ function CandidateDetails({
         </div>
 
       </section>
+
+      <ResumeViewer
+        resumeId={getResumeId(candidate)}
+        filename={getResumeFilename(candidate)}
+      />
 
       <section className="content-card">
 
