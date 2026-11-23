@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.database import Base, SessionLocal, engine
 from app.models import (
+    Admin,
     InterviewAnswer,
     InterviewQuestion,
     JobPosition,

@@ -22,7 +22,7 @@ class User(Base):
     __tablename__ = "users"
 
     id = Column(
-        Integer,
+        Integer,         
         primary_key=True,
         index=True
     )
