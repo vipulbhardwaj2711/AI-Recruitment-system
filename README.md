@@ -128,8 +128,7 @@ AI_Recruitment_System/
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/gautamkhatri57/AI_Recruitment_System.git
-cd AI_Recruitment_System
+https://github.com/vipulbhardwaj2711/AI-Recruitment-system.git
 ```
 
 ### 2. Backend Setup
