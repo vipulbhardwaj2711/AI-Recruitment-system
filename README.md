@@ -242,6 +242,6 @@ The application currently supports candidate application, resume analysis, inter
 
 ## 👨‍💻 Author
 
-**Gautam Khatri**
+**Vipul Sharma**
 
-AI Recruitment System — BCA (Artificial Intelligence)
+AI Recruitment System — Btech (CSE)
